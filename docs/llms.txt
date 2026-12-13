@@ -1,0 +1,13 @@
+# Make static sites legible to every AI engine.
+
+> Free, zero-API-key local llms.txt v2.1 generator and 17-check dual-dimension AI crawler GEO auditor for GitHub Pages, Hugo, Astro, Vite, Next.js, and Docusaurus. Replaces deprecated Firecrawl llmstxt-generator.
+
+Base URL: https://waterdolphinkiller.github.io/llms-txt-geo-skill/
+
+## Core Pages
+
+- [llms-txt-geo-skill — Zero-API-Key llms.txt v2.1 Generator & 2026 AI GEO Auditor](index.md): Free, zero-API-key local llms.txt v2.1 generator and 17-check dual-dimension AI crawler GEO auditor for GitHub Pages, Hugo, Astro, Vite, Next.js, and Docusaurus. Replaces deprecated Firecrawl llmstxt-generator.
+
+## Repository
+
+- [GitHub Repository](https://github.com/waterdolphinkiller/llms-txt-geo-skill): MIT-licensed Python 3.8+ stdlib source code, CI gate, and `SKILL.md`.

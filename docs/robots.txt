@@ -1,0 +1,48 @@
+User-agent: *
+Allow: /
+
+# --- BEGIN AI CRAWLER POLICY (llms-txt-geo-skill) ---
+# Policy: saas-oss (Allow AI search citations + model training for brand & docs recall)
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Meta-WebIndexer
+Allow: /
+
+User-agent: DuckAssistBot
+Allow: /
+
+User-agent: Amzn-SearchBot
+Allow: /
+
+User-agent: MistralAI-Index
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Content-Signal: ai-train=yes, search=yes, ai-input=yes
+# --- END AI CRAWLER POLICY (llms-txt-geo-skill) ---
+
+Sitemap: https://waterdolphinkiller.github.io/llms-txt-geo-skill/sitemap.xml
