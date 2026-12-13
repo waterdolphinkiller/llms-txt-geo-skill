@@ -7,9 +7,21 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from urllib.parse import unquote
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 CLI_SCRIPT = REPO_ROOT / "scripts" / "llms_geo.py"
+
+
+sys.path.insert(0, str(REPO_ROOT / "scripts"))
+from audit_ai_geo import _validate_llms_txt
+from generate_llms_txt import (
+    build_llms_full_txt,
+    build_llms_txt_v21,
+    generate_llms_files,
+    inject_discoverability_links,
+)
+from html_extract import scan_site_pages
 
 
 class LlmsGeoSkillTests(unittest.TestCase):
@@ -41,6 +53,37 @@ class LlmsGeoSkillTests(unittest.TestCase):
             "</body></html>",
             encoding="utf-8",
         )
+
+    def test_file_link_encoding(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            base = "https://example.org"
+            names = {
+                "buy #1.html": "buy%20%231.html",
+                "中文/a%20b.html": "%E4%B8%AD%E6%96%87/a%2520b.html",
+            }
+            for name in names:
+                file = root / name
+                file.parent.mkdir(exist_ok=True)
+                file.write_text("<head><title>Guide</title></head><body><p>Content</p></body>", encoding="utf-8")
+            pages = scan_site_pages(root)
+            summary = build_llms_txt_v21(pages, root, base)
+            full = build_llms_full_txt(pages, root, base)
+            local = build_llms_full_txt(pages, root, "")
+            generate_llms_files(root, base, include_md_companions=True)
+            md = (root / "llms.txt").read_text(encoding="utf-8")
+            inject_discoverability_links(root, base, include_md_alternate=True)
+            for name, encoded in names.items():
+                with self.subTest(name=name):
+                    self.assertIn(f"({encoded})", summary)
+                    self.assertIn(f"Source: {base}/{encoded}", full)
+                    self.assertIn(f"Source: {encoded}", local)
+                    target = encoded.removesuffix(".html") + ".md"
+                    self.assertIn(f"({target})", md)
+                    self.assertTrue((root / unquote(target)).is_file())
+                    self.assertIn(f'href="/{target}"', (root / name).read_text(encoding="utf-8"))
+            checks, _ = _validate_llms_txt(root / "llms.txt", root, base)
+            self.assertEqual(next(c["status"] for c in checks if c["id"] == "LLMS_TXT_LINKS_RESOLVE"), "PASS")
 
     def test_skill_md_and_license_present(self) -> None:
         self.assertTrue((REPO_ROOT / "LICENSE").is_file())
